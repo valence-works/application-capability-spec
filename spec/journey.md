@@ -33,3 +33,15 @@ This excerpt uses the exact native IDs from Foundation specification 173. Assume
 - Replace workflow persistence with a non-Elsa catalog such as durable order processing. Map its write and audit features to two independently identified relational slots. Repeat default, exception, invalid assignment and reset. Compare the portable decisions and record the native feature names separately.
 
 Screen reviewers should bring back the first place where an operator would have to guess. Record the input, expected view, observed view, underlying field or missing evidence and affected stage. Mockups illustrate interactions; host evidence establishes operational readiness.
+
+## Screen study feedback
+
+The interactive study presents reference, Packboat and Elsa Studio views over shared synthetic state. The designer exercised diagnostics exception and reset, candidate freeze, ambiguity and stale review. Use the [screen study](https://capability-composition-screen-study.sfmskywalker.chatgpt.site) to challenge the following cases before choosing wire fields.
+
+| Action | Exact observation to compare across views |
+| --- | --- |
+| Bulk-assign telemetry, then reset | Preview the two diagnostic slot keys. The workflow design binding stays inherited. If the selection changes between preview and apply, show the revised affected set before accepting the edit. |
+| Clear a Boolean override with an unknown native default | Explicit false is visible before reset. After reset the field is absent from authored settings and its effective value is unknown. An unrelated extension field survives saving and reopening the document. |
+| Freeze the candidate, then change a connection | Changing a reviewed connection, default used by a slot, covered reference revision or permission makes deployment approval stale. The frozen build input and artifact stay the same. Editing an unrelated connection does not affect the scoped review. |
+
+This is interaction evidence from the design workstream. A synthetic candidate freeze does not establish image reproducibility or prove that a target can deliver credentials.
