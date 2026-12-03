@@ -15,6 +15,7 @@ def resolve(q):
         return {"error": "injection"}
     catalog = {item["id"]: item for item in d["connections"]}
     targets = {}
+    revoked = []
     for slot in q["slots"]:
         name = slot["consumer"]
         if name in q.get("legacy", {}):
@@ -36,11 +37,17 @@ def resolve(q):
             descriptor[k] != slot[k] for k in ("provider", "role", "type")
         ):
             return {"error": "incompatible"}
+        if descriptor.get("revoked"):
+            revoked.append({"slot": name, "source": source, "reason": "revoked"})
+            continue
         if descriptor["ref"] not in d["refs"]:
             return {"error": "reference"}
         if target in d.get("reviewed", {}) and d["reviewed"][target] != descriptor["revision"]:
             return {"error": "stale"}
         targets[name] = [target, source]
+    if revoked:
+        # This probe receives an authorized catalog view. Suppress target details on refusal.
+        return {"error": "revoked", "stage": "deployment", "blocked": revoked, "unaffected": targets}
     if q["adapter"] == "foundation":
         for diagnostics in (True, False):
             partition = {pair[0] for name, pair in targets.items() if (name in DIAGNOSTICS) == diagnostics}
