@@ -1,0 +1,82 @@
+{
+  "description": "Revoked explicit binding must fail in place; only authored reset restores default. Labels are experimental.",
+  "scope": "staging",
+  "slot": {
+    "consumer": "example.audit/write",
+    "id": "store",
+    "type": "relational",
+    "provider": "postgresql",
+    "role": "audit"
+  },
+  "connections": [
+    {
+      "id": "primary",
+      "scope": "staging",
+      "type": "relational",
+      "provider": "postgresql",
+      "roles": [
+        "audit"
+      ],
+      "revision": "p1",
+      "state": "available",
+      "authorized": true,
+      "referenceAvailable": true
+    },
+    {
+      "id": "secondary",
+      "scope": "staging",
+      "type": "relational",
+      "provider": "postgresql",
+      "roles": [
+        "audit"
+      ],
+      "revision": "s2",
+      "state": "revoked",
+      "authorized": true,
+      "referenceAvailable": false
+    }
+  ],
+  "defaults": [
+    {
+      "id": "staging-audit",
+      "scope": "staging",
+      "type": "relational",
+      "provider": "postgresql",
+      "role": "audit",
+      "connectionId": "primary",
+      "revision": "d1"
+    }
+  ],
+  "cases": [
+    {
+      "name": "valid default but revoked explicit",
+      "explicit": "secondary",
+      "expected": {
+        "status": "revoked",
+        "source": "explicit",
+        "connectionId": "secondary",
+        "referenceResolved": false
+      }
+    },
+    {
+      "name": "intentional reset",
+      "explicit": null,
+      "expected": {
+        "status": "resolved-reference",
+        "source": "default",
+        "connectionId": "primary",
+        "referenceResolved": true
+      }
+    }
+  ],
+  "mappings": [
+    {
+      "kind": "cshells",
+      "nativeId": "AuditWriter"
+    },
+    {
+      "kind": "worker",
+      "nativeId": "audit_sink"
+    }
+  ]
+}
