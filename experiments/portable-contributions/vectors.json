@@ -1,0 +1,859 @@
+{
+  "base": {
+    "version": "probe/1",
+    "stage": "review",
+    "adapter": "foundation",
+    "settings": {},
+    "slots": [
+      {
+        "consumer": "WorkflowsRuntimeEntityFrameworkCore",
+        "provider": "PostgreSql",
+        "type": "relational",
+        "role": "rw"
+      },
+      {
+        "consumer": "WorkflowsRuntimeWorkflowExecutionEntityFrameworkCorePersistence",
+        "provider": "PostgreSql",
+        "type": "relational",
+        "role": "rw"
+      },
+      {
+        "consumer": "WorkflowsRuntimeActivityExecutionEntityFrameworkCorePersistence",
+        "provider": "PostgreSql",
+        "type": "relational",
+        "role": "rw"
+      },
+      {
+        "consumer": "WorkflowsRuntimeOperationalStateEntityFrameworkCorePersistence",
+        "provider": "PostgreSql",
+        "type": "relational",
+        "role": "rw"
+      },
+      {
+        "consumer": "WorkflowsRuntimeAlterationEntityFrameworkCorePersistence",
+        "provider": "PostgreSql",
+        "type": "relational",
+        "role": "rw"
+      },
+      {
+        "consumer": "WorkflowsRuntimeTestScopeEntityFrameworkCorePersistence",
+        "provider": "PostgreSql",
+        "type": "relational",
+        "role": "rw"
+      },
+      {
+        "consumer": "WorkflowsRuntimeBookmarksEntityFrameworkCorePersistence",
+        "provider": "PostgreSql",
+        "type": "relational",
+        "role": "rw"
+      },
+      {
+        "consumer": "WorkflowsRuntimeArtifactsEntityFrameworkCorePersistence",
+        "provider": "PostgreSql",
+        "type": "relational",
+        "role": "rw"
+      },
+      {
+        "consumer": "WorkflowsDesignEntityFrameworkCore",
+        "provider": "PostgreSql",
+        "type": "relational",
+        "role": "rw"
+      },
+      {
+        "consumer": "ActivitiesDesignEntityFrameworkCore",
+        "provider": "PostgreSql",
+        "type": "relational",
+        "role": "rw"
+      },
+      {
+        "consumer": "WorkflowsPublishingEntityFrameworkCore",
+        "provider": "PostgreSql",
+        "type": "relational",
+        "role": "rw"
+      },
+      {
+        "consumer": "DiagnosticsStructuredLogsEntityFrameworkCore",
+        "provider": "PostgreSql",
+        "type": "relational",
+        "role": "rw"
+      },
+      {
+        "consumer": "DiagnosticsOpenTelemetryEntityFrameworkCore",
+        "provider": "PostgreSql",
+        "type": "relational",
+        "role": "rw"
+      }
+    ],
+    "deploy": {
+      "scope": "test",
+      "defaults": [
+        "primary"
+      ],
+      "bindings": {},
+      "connections": [
+        {
+          "id": "primary",
+          "provider": "PostgreSql",
+          "type": "relational",
+          "role": "rw",
+          "scope": "test",
+          "ref": "primary_handle",
+          "revision": 1
+        },
+        {
+          "id": "diag",
+          "provider": "PostgreSql",
+          "type": "relational",
+          "role": "rw",
+          "scope": "test",
+          "ref": "diag_handle",
+          "revision": 1
+        }
+      ],
+      "refs": [
+        "primary_handle",
+        "diag_handle"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "shared",
+      "edits": [],
+      "expected": {
+        "targets": {
+          "WorkflowsRuntimeEntityFrameworkCore": [
+            "primary",
+            "default"
+          ],
+          "WorkflowsRuntimeWorkflowExecutionEntityFrameworkCorePersistence": [
+            "primary",
+            "default"
+          ],
+          "WorkflowsRuntimeActivityExecutionEntityFrameworkCorePersistence": [
+            "primary",
+            "default"
+          ],
+          "WorkflowsRuntimeOperationalStateEntityFrameworkCorePersistence": [
+            "primary",
+            "default"
+          ],
+          "WorkflowsRuntimeAlterationEntityFrameworkCorePersistence": [
+            "primary",
+            "default"
+          ],
+          "WorkflowsRuntimeTestScopeEntityFrameworkCorePersistence": [
+            "primary",
+            "default"
+          ],
+          "WorkflowsRuntimeBookmarksEntityFrameworkCorePersistence": [
+            "primary",
+            "default"
+          ],
+          "WorkflowsRuntimeArtifactsEntityFrameworkCorePersistence": [
+            "primary",
+            "default"
+          ],
+          "WorkflowsDesignEntityFrameworkCore": [
+            "primary",
+            "default"
+          ],
+          "ActivitiesDesignEntityFrameworkCore": [
+            "primary",
+            "default"
+          ],
+          "WorkflowsPublishingEntityFrameworkCore": [
+            "primary",
+            "default"
+          ],
+          "DiagnosticsStructuredLogsEntityFrameworkCore": [
+            "primary",
+            "default"
+          ],
+          "DiagnosticsOpenTelemetryEntityFrameworkCore": [
+            "primary",
+            "default"
+          ]
+        }
+      }
+    },
+    {
+      "id": "exception",
+      "edits": [
+        {
+          "set": [
+            "deploy",
+            "bindings",
+            "DiagnosticsStructuredLogsEntityFrameworkCore"
+          ],
+          "value": "diag"
+        },
+        {
+          "set": [
+            "deploy",
+            "bindings",
+            "DiagnosticsOpenTelemetryEntityFrameworkCore"
+          ],
+          "value": "diag"
+        }
+      ],
+      "expected": {
+        "targets": {
+          "WorkflowsRuntimeEntityFrameworkCore": [
+            "primary",
+            "default"
+          ],
+          "WorkflowsRuntimeWorkflowExecutionEntityFrameworkCorePersistence": [
+            "primary",
+            "default"
+          ],
+          "WorkflowsRuntimeActivityExecutionEntityFrameworkCorePersistence": [
+            "primary",
+            "default"
+          ],
+          "WorkflowsRuntimeOperationalStateEntityFrameworkCorePersistence": [
+            "primary",
+            "default"
+          ],
+          "WorkflowsRuntimeAlterationEntityFrameworkCorePersistence": [
+            "primary",
+            "default"
+          ],
+          "WorkflowsRuntimeTestScopeEntityFrameworkCorePersistence": [
+            "primary",
+            "default"
+          ],
+          "WorkflowsRuntimeBookmarksEntityFrameworkCorePersistence": [
+            "primary",
+            "default"
+          ],
+          "WorkflowsRuntimeArtifactsEntityFrameworkCorePersistence": [
+            "primary",
+            "default"
+          ],
+          "WorkflowsDesignEntityFrameworkCore": [
+            "primary",
+            "default"
+          ],
+          "ActivitiesDesignEntityFrameworkCore": [
+            "primary",
+            "default"
+          ],
+          "WorkflowsPublishingEntityFrameworkCore": [
+            "primary",
+            "default"
+          ],
+          "DiagnosticsStructuredLogsEntityFrameworkCore": [
+            "diag",
+            "explicit"
+          ],
+          "DiagnosticsOpenTelemetryEntityFrameworkCore": [
+            "diag",
+            "explicit"
+          ]
+        }
+      }
+    },
+    {
+      "id": "partial-diagnostics",
+      "edits": [
+        {
+          "set": [
+            "deploy",
+            "bindings",
+            "DiagnosticsOpenTelemetryEntityFrameworkCore"
+          ],
+          "value": "diag"
+        }
+      ],
+      "expected": {
+        "error": "layout"
+      }
+    },
+    {
+      "id": "runtime-split",
+      "edits": [
+        {
+          "set": [
+            "deploy",
+            "bindings",
+            "WorkflowsRuntimeWorkflowExecutionEntityFrameworkCorePersistence"
+          ],
+          "value": "diag"
+        }
+      ],
+      "expected": {
+        "error": "layout"
+      }
+    },
+    {
+      "id": "legacy-target",
+      "edits": [
+        {
+          "set": [
+            "legacy"
+          ],
+          "value": {
+            "WorkflowsRuntimeEntityFrameworkCore": {
+              "Provider": "PostgreSql"
+            }
+          }
+        }
+      ],
+      "expected": {
+        "error": "ownership"
+      }
+    },
+    {
+      "id": "ambiguous",
+      "edits": [
+        {
+          "set": [
+            "deploy",
+            "defaults"
+          ],
+          "value": [
+            "primary",
+            "diag"
+          ]
+        }
+      ],
+      "expected": {
+        "error": "ambiguous"
+      }
+    },
+    {
+      "id": "no-designated-default",
+      "edits": [
+        {
+          "set": [
+            "deploy",
+            "defaults"
+          ],
+          "value": []
+        }
+      ],
+      "expected": {
+        "error": "unresolved"
+      }
+    },
+    {
+      "id": "null-binding",
+      "edits": [
+        {
+          "set": [
+            "deploy",
+            "bindings",
+            "WorkflowsRuntimeEntityFrameworkCore"
+          ],
+          "value": null
+        }
+      ],
+      "expected": {
+        "error": "invalid"
+      }
+    },
+    {
+      "id": "absent-explicit",
+      "edits": [
+        {
+          "set": [
+            "deploy",
+            "bindings",
+            "WorkflowsRuntimeEntityFrameworkCore"
+          ],
+          "value": "gone"
+        }
+      ],
+      "expected": {
+        "error": "missing"
+      }
+    },
+    {
+      "id": "wrong-scope",
+      "edits": [
+        {
+          "set": [
+            "deploy",
+            "connections"
+          ],
+          "value": [
+            {
+              "id": "primary",
+              "provider": "PostgreSql",
+              "type": "relational",
+              "role": "rw",
+              "scope": "other",
+              "ref": "primary_handle",
+              "revision": 1
+            },
+            {
+              "id": "diag",
+              "provider": "PostgreSql",
+              "type": "relational",
+              "role": "rw",
+              "scope": "test",
+              "ref": "diag_handle",
+              "revision": 1
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "error": "incompatible"
+      }
+    },
+    {
+      "id": "wrong-provider",
+      "edits": [
+        {
+          "set": [
+            "deploy",
+            "connections"
+          ],
+          "value": [
+            {
+              "id": "primary",
+              "provider": "other",
+              "type": "relational",
+              "role": "rw",
+              "scope": "test",
+              "ref": "primary_handle",
+              "revision": 1
+            },
+            {
+              "id": "diag",
+              "provider": "PostgreSql",
+              "type": "relational",
+              "role": "rw",
+              "scope": "test",
+              "ref": "diag_handle",
+              "revision": 1
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "error": "incompatible"
+      }
+    },
+    {
+      "id": "wrong-type",
+      "edits": [
+        {
+          "set": [
+            "deploy",
+            "connections"
+          ],
+          "value": [
+            {
+              "id": "primary",
+              "provider": "PostgreSql",
+              "type": "other",
+              "role": "rw",
+              "scope": "test",
+              "ref": "primary_handle",
+              "revision": 1
+            },
+            {
+              "id": "diag",
+              "provider": "PostgreSql",
+              "type": "relational",
+              "role": "rw",
+              "scope": "test",
+              "ref": "diag_handle",
+              "revision": 1
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "error": "incompatible"
+      }
+    },
+    {
+      "id": "wrong-role",
+      "edits": [
+        {
+          "set": [
+            "deploy",
+            "connections"
+          ],
+          "value": [
+            {
+              "id": "primary",
+              "provider": "PostgreSql",
+              "type": "relational",
+              "role": "other",
+              "scope": "test",
+              "ref": "primary_handle",
+              "revision": 1
+            },
+            {
+              "id": "diag",
+              "provider": "PostgreSql",
+              "type": "relational",
+              "role": "rw",
+              "scope": "test",
+              "ref": "diag_handle",
+              "revision": 1
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "error": "incompatible"
+      }
+    },
+    {
+      "id": "absent-ref",
+      "edits": [
+        {
+          "set": [
+            "deploy",
+            "refs"
+          ],
+          "value": []
+        }
+      ],
+      "expected": {
+        "error": "reference"
+      }
+    },
+    {
+      "id": "stale",
+      "edits": [
+        {
+          "set": [
+            "deploy",
+            "reviewed"
+          ],
+          "value": {
+            "primary": 2
+          }
+        }
+      ],
+      "expected": {
+        "error": "stale"
+      }
+    },
+    {
+      "id": "version",
+      "edits": [
+        {
+          "set": [
+            "version"
+          ],
+          "value": "probe/2"
+        }
+      ],
+      "expected": {
+        "error": "version"
+      }
+    },
+    {
+      "id": "injection",
+      "edits": [
+        {
+          "set": [
+            "deploy",
+            "injection"
+          ],
+          "value": false
+        }
+      ],
+      "expected": {
+        "error": "injection"
+      }
+    },
+    {
+      "id": "omitted",
+      "edits": [
+        {
+          "set": [
+            "stage"
+          ],
+          "value": "build"
+        },
+        {
+          "remove": [
+            "deploy"
+          ]
+        }
+      ],
+      "expected": {
+        "settings": {},
+        "slots": [
+          {
+            "consumer": "WorkflowsRuntimeEntityFrameworkCore",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          },
+          {
+            "consumer": "WorkflowsRuntimeWorkflowExecutionEntityFrameworkCorePersistence",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          },
+          {
+            "consumer": "WorkflowsRuntimeActivityExecutionEntityFrameworkCorePersistence",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          },
+          {
+            "consumer": "WorkflowsRuntimeOperationalStateEntityFrameworkCorePersistence",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          },
+          {
+            "consumer": "WorkflowsRuntimeAlterationEntityFrameworkCorePersistence",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          },
+          {
+            "consumer": "WorkflowsRuntimeTestScopeEntityFrameworkCorePersistence",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          },
+          {
+            "consumer": "WorkflowsRuntimeBookmarksEntityFrameworkCorePersistence",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          },
+          {
+            "consumer": "WorkflowsRuntimeArtifactsEntityFrameworkCorePersistence",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          },
+          {
+            "consumer": "WorkflowsDesignEntityFrameworkCore",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          },
+          {
+            "consumer": "ActivitiesDesignEntityFrameworkCore",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          },
+          {
+            "consumer": "WorkflowsPublishingEntityFrameworkCore",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          },
+          {
+            "consumer": "DiagnosticsStructuredLogsEntityFrameworkCore",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          },
+          {
+            "consumer": "DiagnosticsOpenTelemetryEntityFrameworkCore",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          }
+        ]
+      }
+    },
+    {
+      "id": "authored",
+      "edits": [
+        {
+          "set": [
+            "stage"
+          ],
+          "value": "build"
+        },
+        {
+          "set": [
+            "settings",
+            "enabled"
+          ],
+          "value": false
+        },
+        {
+          "set": [
+            "settings",
+            "batch"
+          ],
+          "value": 0
+        },
+        {
+          "set": [
+            "settings",
+            "note"
+          ],
+          "value": ""
+        },
+        {
+          "set": [
+            "settings",
+            "nullable"
+          ],
+          "value": null
+        },
+        {
+          "remove": [
+            "deploy"
+          ]
+        }
+      ],
+      "expected": {
+        "settings": {
+          "enabled": false,
+          "batch": 0,
+          "note": "",
+          "nullable": null
+        },
+        "slots": [
+          {
+            "consumer": "WorkflowsRuntimeEntityFrameworkCore",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          },
+          {
+            "consumer": "WorkflowsRuntimeWorkflowExecutionEntityFrameworkCorePersistence",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          },
+          {
+            "consumer": "WorkflowsRuntimeActivityExecutionEntityFrameworkCorePersistence",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          },
+          {
+            "consumer": "WorkflowsRuntimeOperationalStateEntityFrameworkCorePersistence",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          },
+          {
+            "consumer": "WorkflowsRuntimeAlterationEntityFrameworkCorePersistence",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          },
+          {
+            "consumer": "WorkflowsRuntimeTestScopeEntityFrameworkCorePersistence",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          },
+          {
+            "consumer": "WorkflowsRuntimeBookmarksEntityFrameworkCorePersistence",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          },
+          {
+            "consumer": "WorkflowsRuntimeArtifactsEntityFrameworkCorePersistence",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          },
+          {
+            "consumer": "WorkflowsDesignEntityFrameworkCore",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          },
+          {
+            "consumer": "ActivitiesDesignEntityFrameworkCore",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          },
+          {
+            "consumer": "WorkflowsPublishingEntityFrameworkCore",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          },
+          {
+            "consumer": "DiagnosticsStructuredLogsEntityFrameworkCore",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          },
+          {
+            "consumer": "DiagnosticsOpenTelemetryEntityFrameworkCore",
+            "provider": "PostgreSql",
+            "type": "relational",
+            "role": "rw"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sqlite",
+      "edits": [
+        {
+          "set": [
+            "adapter"
+          ],
+          "value": "sqlite-notes"
+        },
+        {
+          "set": [
+            "slots"
+          ],
+          "value": [
+            {
+              "consumer": "notes",
+              "type": "relational",
+              "role": "rw",
+              "provider": "Sqlite"
+            }
+          ]
+        },
+        {
+          "set": [
+            "deploy",
+            "connections"
+          ],
+          "value": [
+            {
+              "id": "primary",
+              "provider": "Sqlite",
+              "type": "relational",
+              "role": "rw",
+              "scope": "test",
+              "ref": "primary_handle",
+              "revision": 1
+            },
+            {
+              "id": "diag",
+              "provider": "PostgreSql",
+              "type": "relational",
+              "role": "rw",
+              "scope": "test",
+              "ref": "diag_handle",
+              "revision": 1
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "targets": {
+          "notes": [
+            "primary",
+            "default"
+          ]
+        }
+      }
+    }
+  ]
+}
