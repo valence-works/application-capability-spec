@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../reference/BindingPolicy/BindingResolver.cs" Link="BindingResolver.cs" />
     <PackageReference Include="CShells" Version="[0.0.31]" />
   </ItemGroup>
 </Project>
