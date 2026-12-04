@@ -61,13 +61,27 @@ Both implementations consumed the experiment-owned fixture at Git blob `dd1de868
 
 The Python harness passed all six observations across two mappings and three steps. It checked Foundation configuration projection and exercised a worker in fresh processes with disposable SQLite storage. The .NET console passed 18 slot checks across the same six observations and all four checks in its earlier single-slot regression. The .NET 8 project ran on .NET 10 under major-version roll-forward. Both runs preserved historical inputs and the fixture's sparse settings. Agreement supports the precedence and reset rules in [draft §3](../spec/draft.md). The fixture field names remain provisional.
 
+### Disposable CShells 0.0.31 host
+
+The host ran the same input through the public registry. It requested `RecordingDesign` and `RecordingTrace`; dependency expansion supplied `RecordingLog`. On each attempt the preparer saw all three identities, including the implicit log feature. The harness read the accepted handles back from services registered by the active features. [Harness, package pin and commands](https://github.com/valence-works/application-capability-spec/tree/83146016b0fa925fc7a373a986ee58c8e025d16c/experiments/cshells-host)
+
+| Registry operation | Candidate constructors / registrations | Generation available after the call | Handles observed in that generation (design, log, trace) |
+| --- | --- | --- | --- |
+| Activate with both exceptions | 3 / 3 | 1 | primary, telemetry, telemetry |
+| Reload after revocation | 0 / 0 | 1, same shell object | primary, telemetry, telemetry |
+| Reload after removing both explicit bindings | 3 / 3 | 3, new shell object | primary, primary, primary |
+
+The reference workstream reported **48/48 comparisons**. The specification workstream separately compared all nine candidate slot decisions in the committed host transcript with the reference CLI stdout and checked the lifecycle counts. The two revoked slots retained their explicit keys. The unaffected slot still resolved to primary in the candidate. The refused attempt emitted only the preparation event. Authored false and zero reached native registration; the extension object travelled as opaque configuration. [Host transcript](https://github.com/valence-works/application-capability-spec/blob/83146016b0fa925fc7a373a986ee58c8e025d16c/experiments/cshells-host/observed.jsonl) · [Reference stdout](https://github.com/valence-works/application-capability-spec/issues/4#issuecomment-7397003058)
+
+This establishes post-expansion preparation, native binding and generation retention/replacement for this host and fixture. The preparer computed binding policy and supplied the deployment-stage refusal label. Its authority held logical handles in memory. The log and trace handles visible after refusal belonged to the prior generation. Whether those handles still authorize an external operation requires evidence from the target.
+
 ### What remains open
 
-- **Activation.** Both planners began with supplied consumers. We need to observe the effective closure after native expansion, the reference seen by an activated participant, and the point at which a failed reload stops new-generation effects.
-- **Authorization and readiness.** The fixture supplies revocation and visibility facts. It cannot establish target authority, secret delivery, approval revision checks, or interruption of work already in flight.
-- **Settings and scope.** Passing the preexisting false, zero and extension fields through this scenario leaves explicit-null projection, ambiguous scope and partially reset physical layouts to their own conformance cases.
-- **Product-specific claims.** The Foundation projection supplied file evidence. PostgreSQL placement and runtime/migration-tooling agreement for a pinned Elsa host, and independent restart of a Packboat-built artifact, require separate entry-point tests.
+- **Policy reuse.** The reference resolver and the host preparer currently implement policy separately. The next experiment checks whether one implementation can serve both callers.
+- **Authorization and readiness.** External authorization, runtime secret delivery, approval revision checks and interruption of in-flight work each require a target observation.
+- **Settings and scope.** Authored false and zero were observed during activation. Explicit null, omission/reset, native treatment of extension data, ambiguous scopes and partial physical layouts need distinct cases.
+- **Product-specific claims.** The Foundation projection supplied file evidence. PostgreSQL placement and runtime/migration agreement in an Elsa host, and independent restart of a Packboat-built artifact, require separate entry-point tests.
 
-## Next host experiment
+## Next experiment
 
-Use one disposable, pinned CShells host with a host-owned preparer and three recording features, including a dependency-enabled participant. On activation record which opaque connection handle the constructed features receive. Attempt a reload after fixture revocation; count constructors and registrations for the proposed generation, record refusal and inspect the previously active generation separately. After resetting both authored keys, activate the next generation and check that all three participants receive primary. Pin the native mapping and package version with the command. The expected slot results above serve as the comparison and require no new wire schema. [Experiment brief and ownership](https://github.com/valence-works/application-capability-spec/issues/4) · [Native CShells preparation tests](https://github.com/valence-works/cshells/blob/b7611aadb49789d3b282749df18ffe68d0eacec5/tests/CShells.Tests/Integration/Lifecycle/ShellSettingsPreparationTests.cs)
+Use one repository-local implementation of the existing binding decision from both the reference CLI and the disposable host. Keep the native preparer responsible for mapping actual closure, projecting settings and applying the result. Add one discriminating control: telemetry remains available but grants a read-only role to diagnostics slots requiring writes. Both explicit assignments should fail as incompatible before new feature effects. An intentional reset should then resolve both through the writable scoped default. The original receipt remains the baseline. [Experiment #6, scope and ownership](https://github.com/valence-works/application-capability-spec/issues/6)
