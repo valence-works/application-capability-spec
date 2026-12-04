@@ -1,6 +1,14 @@
 using System.Text.Json;
 
 // This is an incubation probe, not a public serialization contract.
+if (args.Length == 1)
+{
+    SharedReplay.Run(args[0]);
+    return;
+}
+if (args.Length != 0)
+    throw new ArgumentException("Supply zero arguments or the experiment team's fixture path.");
+
 var fixture = JsonSerializer.Deserialize<Fixture>(
     File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixture.json")),
     new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
