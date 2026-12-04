@@ -2,13 +2,13 @@ using System.Text.Json;
 using ApplicationCapabilities.Reference;
 
 // This is an incubation probe, not a public serialization contract.
-if (args.Length == 1)
+if (args.Length is 1 or 2)
 {
-    SharedReplay.Run(args[0]);
+    SharedReplay.Run(args[0], args.Length == 2 ? args[1] : null);
     return;
 }
 if (args.Length != 0)
-    throw new ArgumentException("Supply zero arguments or the experiment team's fixture path.");
+    throw new ArgumentException("Supply zero arguments, the experiment fixture path, or the fixture and overlay paths.");
 
 var fixture = JsonSerializer.Deserialize<Fixture>(
     File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixture.json")),
