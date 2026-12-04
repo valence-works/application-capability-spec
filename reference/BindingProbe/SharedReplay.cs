@@ -1,4 +1,5 @@
 using System.Text.Json;
+using ApplicationCapabilities.Reference;
 
 // Read the experiment team's file directly. No second copy or normative wire names.
 internal static class SharedReplay
@@ -57,6 +58,12 @@ internal static class SharedReplay
                         connections = connections.Select(c => c.Id == id
                             ? c with { State = "revoked", Revision = "2", ReferenceAvailable = false } : c).ToArray();
                         break;
+                    case "restrict-role":
+                        var restrictedId = Text(step, "connection");
+                        var roles = Strings(step, "roles");
+                        connections = connections.Select(c => c.Id == restrictedId
+                            ? c with { Roles = roles, Revision = "2" } : c).ToArray();
+                        break;
                     case "reset":
                         foreach (var key in Strings(step, "remove"))
                             Require(bindings.Remove(key), $"Missing explicit assignment: {key}");
@@ -77,13 +84,13 @@ internal static class SharedReplay
                     slotChecks++;
                 }
 
-                if (action == "revoke")
+                if (action is "revoke" or "restrict-role")
                 {
                     Require(initialBindings.Count == bindings.Count &&
                         initialBindings.All(pair => bindings.GetValueOrDefault(pair.Key) == pair.Value),
-                        "Revocation changed authored bindings");
+                        "Refusal changed authored bindings");
                     Require(results.All(r => r.ReferenceResolved || r.Source == "explicit"),
-                        "Revocation lost explicit source");
+                        "Refusal lost explicit source");
                 }
                 Require(Resolve(historicalConnections, historicalBindings).SequenceEqual(historicalResult),
                     "Historical reference result changed");
