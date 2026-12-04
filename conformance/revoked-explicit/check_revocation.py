@@ -4,14 +4,21 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import sqlite3
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
 here = Path(__file__).resolve().parent
-fixture = json.loads((here / "revoked-binding.json").read_text())
-adapter = sys.argv[1:] or [sys.executable, str(here.parents[1] / "experiments/portable-contributions/adapter.py")]
+fixture_bytes = (here / "revoked-binding.json").read_bytes()
+fixture = json.loads(fixture_bytes)
+arguments = sys.argv[1:]
+emit_json = arguments[:1] == ["--json"]
+compare_reference = arguments[:1] == ["--compare-reference"]
+if emit_json or compare_reference:
+    arguments = arguments[1:]
+adapter = arguments or [sys.executable, str(here.parents[1] / "experiments/portable-contributions/adapter.py")]
 
 
 def run_adapter(request):
@@ -61,6 +68,7 @@ def check(path, host, folder):
               "slots": [{"consumer": mapping[k], "provider": provider, **fixture["requirement"]} for k in slots]}
     build = run_adapter(intent)
     snapshots = folder / "initial-review.json"
+    observations = []
     for step in fixture["steps"]:
         action = step["action"]
         if action == "revoke":
@@ -89,6 +97,7 @@ def check(path, host, folder):
                 # No worker invocation occurs for a blocked review; verify retained counts later.
                 require(hashlib.sha256(worker.read_bytes()).hexdigest(), worker_digest, "artifact changed")
         else:
+            observed = result["targets"]
             require(result, {"targets": expected}, "effective assignments or provenance changed")
             if path == "foundation":
                 native = project_foundation(default, mapping, bindings)
@@ -110,10 +119,43 @@ def check(path, host, folder):
             previous = json.loads(snapshots.read_text())
             require(previous["request"]["deploy"]["connections"][1]["revision"], 1, "historical revision")
             require(run_adapter(previous["request"]), previous["result"], "historical replay")
-        print("PASS", path, action, step["expect"])
+        observations.append({
+            "action": action,
+            "blockedStage": result.get("stage"),
+            "authoredBindings": dict(bindings),
+            "observedSlots": {slot: observed[mapping[slot]] for slot in slots},
+        })
+        if not emit_json:
+            print("PASS", path, action, ["/".join(observed[mapping[slot]]) for slot in slots])
     require(hashlib.sha256(worker.read_bytes()).hexdigest(), worker_digest, "worker artifact changed")
+    return observations
 
 
+runs = {}
 for name, host in fixture["native"].items():
     with TemporaryDirectory() as tmp:
-        check(name, host, Path(tmp))
+        runs[name] = check(name, host, Path(tmp))
+require(runs["foundation"], runs["worker"], "portable observations differ across native projections")
+if emit_json:
+    print(json.dumps({"fixtureSha256": hashlib.sha256(fixture_bytes).hexdigest(), "runs": runs}, indent=2))
+
+if compare_reference:
+    # Consume the pinned reference CLI's stdout. Interop checks use only observed
+    # slot results; the reference CLI does not emit machine-readable blocked stages.
+    expected_rows = {}
+    for host, steps in runs.items():
+        for observation in steps:
+            for slot, pair in observation["observedSlots"].items():
+                key = (host, observation["action"], slot, fixture["native"][host]["map"][slot])
+                expected_rows[key] = "/".join(pair)
+    actual_rows = {}
+    for line in sys.stdin:
+        match = re.fullmatch(r"(\w+)/(\w+)/(\S+) \[([^\]]+)\]: (\S+)", line.rstrip())
+        if match:
+            host, action, slot, native, decision = match.groups()
+            key = (host, action, slot, native)
+            if key in actual_rows:
+                raise ValueError(f"Duplicate reference observation: {key}")
+            actual_rows[key] = decision
+    require(actual_rows, expected_rows, "reference CLI observations differ in identity, result, source or coverage")
+    print(f"PASS reference CLI comparison: {len(actual_rows)} slot observations")
