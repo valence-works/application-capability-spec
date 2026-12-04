@@ -1,0 +1,109 @@
+{
+  "status": "provisional external trial declaration",
+  "capabilityId": "trial.packboat/route-approval",
+  "title": "Route an approval with a published decision table",
+  "publisherSourceCommit": "5f45a3b687874c9137742f8633c30649106824a8",
+  "packageSource": "https://f.feedz.io/elsa-workflows/elsa-4/nuget/index.json",
+  "directPackages": [
+    {
+      "packageId": "Elsa.Decisions.Workflows.Actor",
+      "version": "4.0.1-preview",
+      "sha512": "f1cfa6373213e09d3f21fd03bd3f34397d072380c5c21326c5a9802c86dba219372bea7785270f41e7e381fce726c154e882f3a089f0340aa4a3607b3d1ec408",
+      "whyIncluded": "Contributes Evaluate Decision to the workflow host.",
+      "manifestFeatureId": "Elsa.Decisions.Workflows.Actor.ActorDecisionsWorkflows",
+      "nativeFeatureId": "ActorDecisionsWorkflows",
+      "requiredNativeFeatureIds": [
+        "ActivitiesRuntimeHosting",
+        "DecisionsApi",
+        "WorkflowsPublishingApi",
+        "WorkflowsRuntimeKernelHosting",
+        "WorkflowsRuntimeKernelRetainedApi"
+      ]
+    },
+    {
+      "packageId": "Elsa.Decisions.Api",
+      "version": "4.0.6-preview",
+      "sha512": "4b417485bfe119dca7bced89dc4fb0adc5ea7709f724ff19137e97cc9fb90b1280f5791634fc98140f793de3dedce768a1d1c987159d3a4f97360c6bde8961db",
+      "whyIncluded": "Supplies the shell dependency DecisionsApi and publication API.",
+      "manifestFeatureId": "Elsa.Decisions.Api.DecisionsApi",
+      "nativeFeatureId": "DecisionsApi",
+      "requiredNativeFeatureIds": [
+        "ApiCapabilities",
+        "DecisionsDesign"
+      ]
+    },
+    {
+      "packageId": "Elsa.Decisions",
+      "version": "4.0.5-preview",
+      "sha512": "4d91ee5f8cdad037808f0b547ff6fd3c6e3e68e5bab34504e5750822441bedb01756002e102ab389557c432e819bdd9d76aa7d01a92086f787f36ccec4a23c1b",
+      "whyIncluded": "Supplies the required Decisions evaluator feature.",
+      "manifestFeatureId": "Elsa.Decisions.Decisions",
+      "nativeFeatureId": "Decisions",
+      "requiredNativeFeatureIds": []
+    },
+    {
+      "packageId": "Elsa.Decisions.Persistence.EntityFrameworkCore",
+      "version": "4.0.6-preview",
+      "sha512": "0e705f718b0b51d15d002aeddb3f55b9a23a53d0f650a469fdb66ec0d504d9ea3912fb8dcd1a44417c9f406740c31437bd609151cd708aef67c06387d786395a",
+      "whyIncluded": "Supplies the durable store for decision assets and versions.",
+      "manifestFeatureId": "Elsa.Decisions.Persistence.EntityFrameworkCore.DecisionsEntityFrameworkCore",
+      "nativeFeatureId": "DecisionsEntityFrameworkCore",
+      "requiredNativeFeatureIds": []
+    }
+  ],
+  "transitiveFeaturePackages": [
+    {
+      "packageId": "Elsa.Decisions.Design",
+      "version": "4.0.6-preview",
+      "sha512": "35936348a1cb8219d26e8fcea2196ba9a34d5d5a34b86d17bad803796c5a07d94d0e4429b23843f605bfe205e5e0c0657e3aa780d3c038c66a0e08583c6cba5c",
+      "whyIncluded": "Supplies DecisionsDesign. NuGet resolves it through Elsa.Decisions.Api.",
+      "manifestFeatureId": "Elsa.Decisions.Design.DecisionsDesign",
+      "nativeFeatureId": "DecisionsDesign",
+      "requiredNativeFeatureIds": [
+        "Decisions"
+      ]
+    }
+  ],
+  "additionalDecisionContracts": [
+    {
+      "packageId": "Elsa.Decisions.Core",
+      "version": "4.0.5-preview",
+      "selection": "transitive"
+    },
+    {
+      "packageId": "Elsa.Decisions.Persistence.Core",
+      "version": "4.0.6-preview",
+      "selection": "transitive"
+    }
+  ],
+  "optionalPackagesSelected": [],
+  "requestedNativeFeatures": [
+    "ActorDecisionsWorkflows",
+    "DecisionsEntityFrameworkCore"
+  ],
+  "initialNonsecretSettingOverrides": {},
+  "advancedSetting": {
+    "consumer": "DecisionsDesign",
+    "setting": "RetainDetailedTestHistory",
+    "nativeDefault": false,
+    "trialOverride": true,
+    "reset": "remove only the authored property; use synthetic decision data"
+  },
+  "requirements": [
+    {
+      "slot": "DecisionsEntityFrameworkCore/store",
+      "stage": "deployment",
+      "type": "relational",
+      "provider": "Sqlite",
+      "role": "read-write",
+      "scope": "the reviewed environment and default shell",
+      "default": "explicitly designate the approved environment store mapped to the host connection name Elsa",
+      "consumerException": "map only the Decisions store to the approved alternate named DecisionsTrial",
+      "nativeProviderSetting": "DecisionsEntityFrameworkCore:Provider",
+      "nativeConnectionNameSetting": "DecisionsEntityFrameworkCore:ConnectionName",
+      "secretOrConnectionValueDelivery": "existing approved target reference mechanism only",
+      "reset": "remove only the consumer assignment, re-evaluate the designation, and review the effective target",
+      "blockedWhen": "no approved designation or binding, missing named target, provider mismatch, conflicting inline value, absent schema, or unsupported projection"
+    }
+  ]
+}
