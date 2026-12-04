@@ -1,0 +1,16 @@
+{
+  "baseFixtureSha256": "eda35c14ef795177367e721f32985f7a53f33ac8a603cda0290dd2fc13ffb136",
+  "replaceAction": "revoke",
+  "step": {
+    "action": "restrict-role",
+    "connection": "telemetry",
+    "roles": [
+      "ro"
+    ],
+    "expect": [
+      "primary/default",
+      "incompatible/explicit",
+      "incompatible/explicit"
+    ]
+  }
+}
