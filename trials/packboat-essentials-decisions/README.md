@@ -4,6 +4,8 @@
 
 [External trial declaration](application-capability.json) · [PM discovery scope](https://github.com/valence-works/packboat/issues/72) · [Architecture gate](https://github.com/valence-works/packboat/issues/79)
 
+Packboat recorded the stock server candidate as `docker.io/elsaworkflows/elsa-essentials-host@sha256:652998012d4bc3031c919b15b992a384d2c9d5749bbf2e11e81c413f243f9158` (preview `4.0.0-preview.3221`, source `fefd8d8`). The add-on packages come from a different producer revision. The paired Studio digest, effective stock feature inventory and compatibility with these exact pins require qualification before custom composition. [Packboat #55 qualification record](https://github.com/valence-works/packboat/issues/55#issuecomment-7403969047)
+
 ## What the operator selects
 
 Select one task and request two native features: `ActorDecisionsWorkflows` and `DecisionsEntityFrameworkCore`. The external declaration exposes the exact package identities, archive hashes and required native edges. Keep both the package-manifest feature ID and the CShells activation ID visible in technical review. The normal Nuplane resolution and CShells closure determine the actual image and enabled features.
