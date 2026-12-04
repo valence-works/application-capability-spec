@@ -1,6 +1,14 @@
 # Disposable CShells binding host
 
-From the repository root, with the .NET 10 SDK installed, run:
+This branch source-links the Reference workstream's provisional policy. For a clean experiment checkout that does not yet include Reference PR #3, stage its exact file first in a disposable checkout:
+
+```sh
+git fetch origin refs/pull/3/head
+git restore --source=b8271d5a5d42e600d5e52b98c6fb05a185ae970d --worktree -- reference/BindingPolicy/BindingResolver.cs
+git hash-object reference/BindingPolicy/BindingResolver.cs
+```
+
+The expected Git blob is `43fd9107b755e607ae5d53cce02a1a425cf58a4c`. Both the CLI and host compile this one file. From the repository root, with the .NET 10 SDK installed, run:
 
 ```sh
 dotnet restore experiments/cshells-host/Host.csproj --disable-parallel
@@ -21,6 +29,26 @@ A single Linux cloud process used SDK 10.0.100 and Microsoft.NETCore.App 10.0.0.
 
 During the refused attempt the preparer saw RecordingLog as implicit; both explicit keys remained present, primary remained eligible and the returned reload had no new shell or drain. The recorded candidate event list contained exactly `prepare`. The log and trace values visible in generation 1 are historical active registrations. After reset, telemetry remained revoked. Fresh feature registrations carried primary. The design feature bound authored false and zero over its native true and 99 initializers. The full fixture settings, including its extension field, traveled through an opaque shell configuration string. This experiment does not test arbitrary nested native binding or a live settings editor.
 
-The `decisions` field records the candidate decision per portable slot. `observedHandles` records the current active generation's service registrations by experiment-native ID. During refusal they describe different generations. The preparer owns the local policy and labels the refusal at deployment stage; CShells supplies dependency expansion, configuration binding, invocation ordering, refusal propagation and generation replacement/retention. The fixture authority holds logical handles in memory. There is no database, credential delivery, external access-control check, Packboat artifact or Elsa runtime in this experiment. The reference workstream owns comparison of this transcript with its planner output.
+The `decisions` field records the candidate decision per portable slot. `observedHandles` records the current active generation's service registrations by experiment-native ID. During refusal they describe different generations. In the original #4 implementation the preparer owned the local policy and labeled the refusal at deployment stage; CShells supplies dependency expansion, configuration binding, invocation ordering, refusal propagation and generation replacement/retention. The fixture authority holds logical handles in memory. There is no database, credential delivery, external access-control check, Packboat artifact or Elsa runtime in this experiment. The reference workstream owns comparison of this transcript with its planner output.
 
 [Harness brief](https://github.com/valence-works/application-capability-spec/issues/4) · [CShells public entry-point precedent](https://github.com/valence-works/cshells/blob/b7611aadb49789d3b282749df18ffe68d0eacec5/tests/CShells.Tests/Integration/Lifecycle/ShellSettingsPreparationTests.cs)
+
+## Shared resolver and available read-only control (#6)
+
+Run the baseline command above, followed by:
+
+```sh
+dotnet run --no-build --no-restore --project experiments/cshells-host/Host.csproj -- conformance/revoked-explicit/revoked-binding.json experiments/cshells-host/read-only-telemetry.json
+```
+
+The original fixture and JSONL receipt retain their exact bytes. The [overlay](read-only-telemetry.json) replaces only the revoke step. The host supplies its actual closure, native identity mapping and synthetic connection descriptors, calls `BindingResolver.Resolve` for each portable slot, refuses the candidate if any slot fails, and projects accepted handles through CShells. The implementation of default selection, compatibility and refusal reason is [Reference's source file](https://github.com/valence-works/application-capability-spec/blob/b8271d5a5d42e600d5e52b98c6fb05a185ae970d/reference/BindingPolicy/BindingResolver.cs). The reference CLI at `3f65f50b3597d5705c277a0396642e445d0eed5c` and the host both used Git blob `43fd9107b755e607ae5d53cce02a1a425cf58a4c`. The host and CLI each compile their own executable; reuse here is at the source level.
+
+**Observed on Linux, 2026-12-04.** SDK 10.0.100, .NET 10.0.0 and CShells 0.0.31. Restore used isolated cloud caches, the NuGet v3 endpoint, disabled parallel restore and `-p:NuGetAudit=false`. One host build, then two scenarios using the same binary. Both exited zero. Baseline stdout matched [the original receipt](observed.jsonl) byte for byte. The [new process stdout](read-only-observed.jsonl) records synthetic authority facts and current active registrations independently.
+
+| Operation | Candidate results for design / log / trace | Active generation | New constructors / registrations |
+| --- | --- | --- | --- |
+| Initial review | primary/default · telemetry/explicit · telemetry/explicit | 1 | 3 / 3 |
+| Telemetry roles change from rw to ro | primary/default · incompatible/explicit · incompatible/explicit | 1, same object | 0 / 0 |
+| Remove both explicit keys | primary/default · primary/default · primary/default | 3 | 3 / 3 |
+
+During refusal, both explicit keys survived. Telemetry stayed present, authorized, available and reference-available. The design slot still had an eligible default. Generation 1's registrations still held the original telemetry handles. With telemetry still read-only, the reset generation observed primary on all three features. The host's portable results agree with the [reference CLI receipt for both mappings](https://github.com/valence-works/application-capability-spec/blob/54fd177027b64c0c0586ae838d804e5663c6e4a4/reference/README.md#shared-callable-policy-and-role-control-6-2026-12-04). This demonstrates code reuse and host configuration behavior using supplied facts. It does not establish database-enforced permissions or external authorization.
