@@ -1,3 +1,4 @@
+using ApplicationCapabilities.Reference;
 using System.Security.Cryptography;
 using System.Text.Json;
 using CShells;
@@ -7,12 +8,15 @@ using CShells.Lifecycle;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-if (args.Length != 1) throw new ArgumentException("Pass the shared revoked-binding.json path.");
+if (args.Length is < 1 or > 2) throw new ArgumentException("Pass the shared fixture path and optional read-only control path.");
 var bytes = File.ReadAllBytes(args[0]);
 var digest = Convert.ToHexStringLower(SHA256.HashData(bytes));
 Check.That(digest == "eda35c14ef795177367e721f32985f7a53f33ac8a603cda0290dd2fc13ffb136", "Unexpected fixture bytes");
 using var document = JsonDocument.Parse(bytes);
 var fixture = document.RootElement;
+using var overlay = args.Length == 2 ? JsonDocument.Parse(File.ReadAllBytes(args[1])) : null;
+if (overlay != null)
+    Check.That(overlay.RootElement.GetProperty("baseFixtureSha256").GetString() == digest, "Control targets different fixture");
 var probe = new HostProbe(fixture);
 var services = new ServiceCollection();
 services.AddSingleton<IConfiguration>(new ConfigurationBuilder().Build());
@@ -28,12 +32,27 @@ await using var root = services.BuildServiceProvider();
 var registry = root.GetRequiredService<IShellRegistry>();
 IShell? first = null;
 string? historicalReview = null;
-foreach (var step in fixture.GetProperty("steps").EnumerateArray())
+foreach (var baselineStep in fixture.GetProperty("steps").EnumerateArray())
 {
+    var step = overlay != null && baselineStep.GetProperty("action").GetString() == overlay.RootElement.GetProperty("replaceAction").GetString()
+        ? overlay.RootElement.GetProperty("step") : baselineStep;
     var action = step.GetProperty("action").GetString()!;
     probe.StartAttempt();
-    if (action == "revoke")
-        Check.That(probe.Revoked.Add(step.GetProperty("connection").GetString()!), "Repeated revocation");
+    bool expectRefusal = action is "revoke" or "restrict-role";
+    if (expectRefusal)
+    {
+        var id = step.GetProperty("connection").GetString()!;
+        var current = probe.Connections[id];
+        probe.Connections[id] = action == "revoke"
+            ? current with { Revision = "2", State = "revoked", ReferenceAvailable = false }
+            : current with { Revision = "2", Roles = step.GetProperty("roles").Deserialize<string[]>()! };
+    }
+    if (overlay != null && action != "review")
+    {
+        var telemetry = probe.Connections["telemetry"];
+        Check.That(telemetry.State == "available" && telemetry.Authorized && telemetry.ReferenceAvailable &&
+            telemetry.Roles.SequenceEqual(["ro"]), "Read-only control did not preserve availability");
+    }
     if (action == "reset")
         foreach (var slot in step.GetProperty("remove").EnumerateArray())
             Check.That(probe.Bindings.Remove(slot.GetString()!), "Expected an authored binding to reset");
@@ -43,7 +62,7 @@ foreach (var step in fixture.GetProperty("steps").EnumerateArray())
     else
     {
         var reload = await registry.ReloadAsync("staging");
-        if (action == "revoke")
+        if (expectRefusal)
         {
             Check.That(reload.Error is Refused && reload.NewShell is null && reload.Drain is null, "Wrong refusal boundary");
             blockedStage = ((Refused)reload.Error!).Stage;
@@ -58,7 +77,7 @@ foreach (var step in fixture.GetProperty("steps").EnumerateArray())
             Check.That(ReferenceEquals(reload.NewShell, registry.GetActive("staging")) &&
                 !ReferenceEquals(first, reload.NewShell) && reload.NewShell!.Descriptor.Generation > first!.Descriptor.Generation,
                 "Reset did not activate a distinct generation");
-            Check.That(probe.Bindings.Count == 0 && probe.Revoked.Contains("telemetry"), "Reset restored authority unexpectedly");
+            Check.That(probe.Bindings.Count == 0 && probe.Connections["telemetry"].Revision == "2", "Reset restored authority unexpectedly");
         }
     }
     var active = registry.GetActive("staging")!;
@@ -72,11 +91,11 @@ foreach (var step in fixture.GetProperty("steps").EnumerateArray())
     Check.That(observed.Count == 3 && probe.PreparedSettings == authoredSettings, "Missing registrations or settings");
     foreach (var (slot, native) in HostProbe.NativeIds)
     {
-        var expectedActiveHandle = action == "revoke" ? probe.InitialBindings.GetValueOrDefault(slot, probe.Default)
+        var expectedActiveHandle = expectRefusal ? probe.InitialBindings.GetValueOrDefault(slot, probe.Default)
             : probe.Decisions[slot].Split('/')[0];
         Check.That(observed[native] == expectedActiveHandle, "Activated feature observed wrong handle");
     }
-    if (action != "revoke")
+    if (!expectRefusal)
     {
         Check.That(probe.Events[0] == "prepare" && probe.Events.Count == 7, "Preparation order or feature count changed");
         foreach (var id in HostProbe.NativeIds.Values)
@@ -91,6 +110,12 @@ foreach (var step in fixture.GetProperty("steps").EnumerateArray())
         candidateConstructions = probe.Events.Count(x => x.StartsWith("ctor:", StringComparison.Ordinal)),
         candidateRegistrations = probe.Events.Count(x => x.StartsWith("register:", StringComparison.Ordinal)),
         blockedStage });
+    if (overlay != null)
+    {
+        var entry = System.Text.Json.Nodes.JsonNode.Parse(line)!.AsObject();
+        entry["connectionFacts"] = JsonSerializer.SerializeToNode(probe.Connections);
+        line = entry.ToJsonString();
+    }
     Console.WriteLine(line);
     if (action == "review") historicalReview = line;
     else
@@ -114,9 +139,21 @@ public sealed class HostProbe(JsonElement fixture) : IShellSettingsPreparer
     public string[] Slots { get; } = fixture.GetProperty("slots").Deserialize<string[]>()!;
     public Dictionary<string,string> InitialBindings { get; } = fixture.GetProperty("initialBindings").Deserialize<Dictionary<string,string>>()!;
     public Dictionary<string,string> Bindings { get; } = fixture.GetProperty("initialBindings").Deserialize<Dictionary<string,string>>()!;
-    public HashSet<string> Eligible { get; } = fixture.GetProperty("connections").Deserialize<HashSet<string>>()!;
     public string Default { get; } = fixture.GetProperty("default").GetString()!;
-    public HashSet<string> Revoked { get; } = [];
+    private readonly string scope = fixture.GetProperty("scope").GetString()!;
+    private readonly string role = fixture.GetProperty("requirement").GetProperty("role").GetString()!;
+    private readonly string type = fixture.GetProperty("requirement").GetProperty("type").GetString()!;
+    private readonly string provider = fixture.GetProperty("native").GetProperty("foundation").GetProperty("provider").GetString()!;
+    public Dictionary<string, Connection> Connections { get; } = CreateConnections(fixture);
+
+    private static Dictionary<string, Connection> CreateConnections(JsonElement input)
+    {
+        var requirement = input.GetProperty("requirement");
+        return input.GetProperty("connections").Deserialize<string[]>()!.ToDictionary(id => id, id => new Connection(
+            id, input.GetProperty("scope").GetString()!, requirement.GetProperty("type").GetString()!,
+            input.GetProperty("native").GetProperty("foundation").GetProperty("provider").GetString()!,
+            [requirement.GetProperty("role").GetString()!], "1", "available", true, true));
+    }
     public List<string> Events { get; } = [];
     public Dictionary<string,string> Decisions { get; } = [];
     public string[] Enabled { get; private set; } = [];
@@ -136,16 +173,19 @@ public sealed class HostProbe(JsonElement fixture) : IShellSettingsPreparer
         Check.That(context.ShellId.Name == fixture.GetProperty("scope").GetString(), "Unexpected shell scope");
         PreparedSettings = context.ConfigurationData["Fixture:Settings"];
         var patch = new Dictionary<string,string?>();
+        var defaults = new[] { new Designation("staging-default", scope, type, provider, role, Default, "1") };
+        var connections = Connections.Values.ToArray();
         bool refused = false;
-        foreach (var slot in Slots)
+        foreach (var key in Slots)
         {
-            var explicitBinding = Bindings.TryGetValue(slot, out var value);
-            var handle = explicitBinding ? value! : Default;
-            Check.That(Eligible.Contains(handle), "Unrecognized fixture handle");
-            var revoked = Revoked.Contains(handle);
-            Decisions[slot] = (revoked ? "revoked" : handle) + "/" + (explicitBinding ? "explicit" : "default");
-            if (revoked) refused = true;
-            else patch[NativeIds[slot] + ":Handle"] = handle;
+            var parts = key.Split('#', 2);
+            var slot = new Slot(parts[0], parts[1], type, provider, role);
+            var result = BindingResolver.Resolve(scope, slot, Bindings.GetValueOrDefault(key), defaults, connections);
+            Decisions[key] = (result.ReferenceResolved ? result.ConnectionId : result.Status) + "/" + result.Source;
+            if (result.ReferenceResolved)
+                patch[NativeIds[key] + ":Handle"] = result.ConnectionId;
+            else
+                refused = true;
         }
         if (refused) throw new Refused();
         return Task.FromResult(new ShellSettingsPreparationResult(patch));
