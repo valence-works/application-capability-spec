@@ -1,12 +1,15 @@
 using System.Text.Json;
+using System.Security.Cryptography;
 using ApplicationCapabilities.Reference;
 
 // Read the experiment team's file directly. No second copy or normative wire names.
 internal static class SharedReplay
 {
-    public static void Run(string path)
+    public static void Run(string path, string? overlayPath = null)
     {
-        using var document = JsonDocument.Parse(File.ReadAllText(path));
+        var bytes = File.ReadAllBytes(path);
+        using var document = JsonDocument.Parse(bytes);
+        using var overlayDocument = overlayPath is null ? null : JsonDocument.Parse(File.ReadAllBytes(overlayPath));
         var fixture = document.RootElement;
         string Text(JsonElement element, string key) => element.GetProperty(key).GetString()!;
         string[] Strings(JsonElement element, string key) =>
@@ -22,6 +25,16 @@ internal static class SharedReplay
         var initialBindings = Map(fixture.GetProperty("initialBindings"));
         var settings = fixture.GetProperty("settings").GetRawText();
         var defaultId = Text(fixture, "default");
+        var steps = fixture.GetProperty("steps").EnumerateArray().ToArray();
+        if (overlayDocument is not null)
+        {
+            var overlay = overlayDocument.RootElement;
+            var digest = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+            Require(digest == Text(overlay, "baseFixtureSha256"), "Overlay base fixture digest differs");
+            var replace = Text(overlay, "replaceAction");
+            Require(steps.Count(s => Text(s, "action") == replace) == 1, "Overlay replacement must identify one step");
+            steps = steps.Select(s => Text(s, "action") == replace ? overlay.GetProperty("step") : s).ToArray();
+        }
         var observations = 0;
         var slotChecks = 0;
 
@@ -46,7 +59,7 @@ internal static class SharedReplay
                     assignments.GetValueOrDefault(slotKeys[i]), defaults, registry)).ToArray();
             var historicalResult = Resolve(historicalConnections, historicalBindings);
 
-            foreach (var step in fixture.GetProperty("steps").EnumerateArray())
+            foreach (var step in steps)
             {
                 var action = Text(step, "action");
                 switch (action)
