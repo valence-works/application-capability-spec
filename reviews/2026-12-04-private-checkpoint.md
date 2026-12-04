@@ -1,6 +1,6 @@
 # Private incubation checkpoint · 4 December 2026
 
-**Decision: ready for internal Packboat and Elsa reader review.** The designer completed the #8 walkthrough and browser fidelity check. The specification reviewer compared the saved file with the pinned native receipt and inspected its preview, confirm, save and reopen handlers. The two internal reader perspectives are pending. External consumer feedback and product adoption are unassessed.
+**Decision · retain the 4 December snapshot as the private incubation baseline.** Both internal agent readers completed the walkthrough. The shared hesitation calls for clearer screen copy. A genuine independent consumer reading is the next decision point. The wire format and product adoption remain provisional.
 
 ## Snapshot
 
@@ -18,8 +18,14 @@
 - **Authored edit.** Preview identifies `example.diagnostics/log#store` and `example.diagnostics/trace#store`. Confirm deletes only these two entries. Save serializes the draft to this browser tab’s session storage and closes the editor. Reopen reads it back and compares the entire object against the expected draft. Scope, the primary designation, explicit false, zero, the extension field and the frozen selection intent survive. The frozen intent is illustrative and has no artifact digest.
 - **Separate host action.** Saving changes the local draft. The later reset/reload in the pinned transcript produced generation 3 with all three registrations on primary. The walkthrough displays that observation. It performs no deployment.
 
-## Decision after the readers respond
+## Internal reader findings
 
-Use the [reader brief](2026-12-04-reader-brief.md) separately for each perspective and capture the unprompted answer before showing this key. If both perspectives can explain the failure, identify the retained generation and predict the lossless two-key edit, record the findings and retain this snapshot as the private review baseline. A missing label or misleading grouping calls for a screen correction. A decision that requires evidence the model cannot represent calls for one documented contract question and a targeted follow-up. If a reviewer infers more than the native evidence supplies, record where that inference began.
+The Packboat and Elsa agents separately read the reader-facing HTML and replayed its handlers without opening the facilitator answers. Both initially hesitated at the same point: how could Log be enabled implicitly and still have an explicit storage assignment? Both then correctly explained the rejected candidate and the retained generation 1. Each predicted that reset would remove exactly `example.diagnostics/log#store` and `example.diagnostics/trace#store` and preserve the other authored state. The reopened draft matched that prediction. Packboat additionally requested a visible prototype label for `frozenBuildIntent`.
 
-No additional implementation or binding experiments are justified before these readings. The screen’s intelligibility remains the open question. Licensing, a stable exchange format, external review and product integration are separate decisions.
+The designer’s earlier browser fidelity check covers the local interaction. The two agent passes add evidence about the text and handler behavior. Those readers did not exercise browser rendering, and human comprehension remains untested. These observations are internal, role-based feedback.
+
+## Design follow-up and stop decision
+
+The [private designer handoff](https://github.com/valence-works/application-capability-spec/issues/8#issuecomment-7397535306) requests two copy edits. On the Log row, show **Why enabled** (required by Trace) alongside **Storage assignment** (explicitly set to telemetry). In the saved-draft view, label `frozenBuildIntent` as **Frozen build intent (prototype representation)**. Version 0 above remains the reviewed baseline.
+
+Pause specification and implementation work here. Resume when a genuine independent consumer has used the [reader brief](2026-12-04-reader-brief.md) and identified a concrete question or discrepancy. No new binding experiment, stable schema or product integration follows from these readings.
