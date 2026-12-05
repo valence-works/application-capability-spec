@@ -20,6 +20,8 @@ expected_ids = {"example.workflow/design#store": "file-orders",
                 "example.diagnostics/log#store": "file-audit-log",
                 "example.diagnostics/trace#store": "file-audit-trace"}
 assert set(expected_ids) == set(fixture["slots"])
+expected_artifact_files = {dll.name, "ApplicationCapabilities.Core.dll",
+                           dll.stem + ".deps.json", dll.stem + ".runtimeconfig.json"}
 artifact = None
 observations = 0
 slot_checks = 0
@@ -67,8 +69,16 @@ for variant, steps in (
             if artifact is None:
                 artifact = receipt["artifactDigest"]
             assert receipt["artifactDigest"] == artifact
-            for name, digest in receipt["artifactFiles"].items():
-                assert hashlib.sha256((dll.parent / name).read_bytes()).hexdigest() == digest
+            assert set(receipt["artifactFiles"]) == expected_artifact_files
+            actual_files = {name: hashlib.sha256((dll.parent / name).read_bytes()).hexdigest()
+                            for name in expected_artifact_files}
+            assert actual_files == receipt["artifactFiles"]
+            # Match the host’s documented sorted KeyValuePair JSON representation,
+            # but recompute from the actual immutable file bytes, not supplied hashes.
+            canonical = json.dumps([{"key": name, "value": actual_files[name]}
+                                    for name in sorted(actual_files)], separators=(",", ":"))
+            assert hashlib.sha256(canonical.encode("utf-8")).hexdigest() == receipt["artifactDigest"], \
+                "Combined application artifact digest does not identify the verified files"
             assert receipt["authoredBindings"] == ({} if action == "reset" else fixture["initialBindings"])
             saved = json.loads((directory / "state.json").read_text())
             assert saved["active"] == receipt["active"] and saved["bindings"] == receipt["authoredBindings"]
