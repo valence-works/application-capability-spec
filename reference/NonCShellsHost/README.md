@@ -43,3 +43,17 @@ The same four frozen application files were verified on all six invocations:
 | NonCShellsHost.runtimeconfig.json | `088bcc1a867d80d3923a812855f7ae9297fc8ac3d844cf9a83510bd8d1352af8` |
 
 The checker deletes the two disposable state directories when finished. The native runtime and SQLite CLI are recorded environment dependencies, not part of the four-file digest. This host's state writes are serialized by the fixture runner, not crash-atomic transactions; it does not claim a production-grade deployment mechanism, native dependency closure, database migration, externally enforced access or revocation, secret retrieval, broad compatibility or owner-confirmed product adoption. No package publication.
+
+## Private SDK milestone cross-check
+
+This reference workstream consumes the existing owners' receipts, without substituting the new local host for product evidence.
+
+| Acceptance criterion | Pinned evidence | Boundary |
+| --- | --- | --- |
+| Pure core installed, verified on native .NET 8/10 | [#12](https://github.com/valence-works/application-capability-spec/pull/12), head `a49e0a28c09112b83b28ea35f6c91875e5afe970` | 40 assertions per runtime; zero package dependencies. |
+| Optional native adapter installed and reviewed | [Architecture/adapter receipt](https://github.com/valence-works/application-capability-spec/blob/535ce8c30cdcf355d302b4f2fe73dd2eb7431cde/decisions/preview-sdk.md#compatible-source-and-archive-receipt--5-december), [#11](https://github.com/valence-works/application-capability-spec/pull/11) `03860f161751e292efb9a5649ec1843927f7918f` | Reviewed adapter source `738b041c2dda49125dba842f9ba68d7c7611a8fe`; separate archive hash per scratch build. Native omission detection remains a host responsibility. |
+| Independent oracle | [#2](https://github.com/valence-works/application-capability-spec/pull/2), `9330ed6990f65b62cf8a174b93cf84b30a737b8e` | Python worker and its SQLite observations are independently authored; the new checker preserves the unchanged shared expectations. |
+| Second installed-core native path | This host, tested code `ed946c5f7cbf8eac3414ae2f85d86481bc24d6b9` | Real SQLite rows and six fresh processes. Not an independent product owner adoption. |
+| Custom Packboat Essentials Development receipt | [Product-owned receipt and independent QA](https://github.com/valence-works/packboat/issues/55#issuecomment-7435582163), accepted manifest `sha256:78cce14b60913142e613985a5e17a247830f6f5438cee9f7921b9aaad525944f`, runtime receipt SHA-256 `e6902554744f88bf007c631f5e0e9adade2f7c7181478af59effee2a01f6f10d` | The product owner and QA record Completed Write Line and Evaluate Decision (500 → Automatic) on that exact manifest. This supersedes the earlier nonterminal dispatch receipt, not the separate ACS enrollment/connection-provenance gate, Packboat placement qualification or staging UX acceptance. The observed assembly-resolution log category is unclassified outside the two workflows. |
+
+The specification lead owns reconciliation into the normative plan and product owners retain adoption authority. The [handoff discussion](https://github.com/valence-works/application-capability-spec/pull/10#issuecomment-7443236603) requests independent review of this technical path and an independently maintained host-owner confirmation before considering native CShells adoption. Distribution and stable API decisions remain separate.
