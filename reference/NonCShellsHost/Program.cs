@@ -141,7 +141,7 @@ var receipt = JsonSerializer.Serialize(new
 {
     action, scope, fixtureDigest, overlayDigest, artifactDigest, artifactFiles,
     nativeIds, decisions, authoredBindings = bindings, active, writes, accepted, settings,
-    connections = connections.Select(c => new { c.Id, c.Revision, c.State, c.Roles }),
+    connections = connections.Select(c => new { c.Id, c.Revision, c.State, c.Roles, c.Authorized, c.ReferenceAvailable }),
     core = coreAssembly.GetName().Name
 }, json);
 if (action == "review" && accepted)
