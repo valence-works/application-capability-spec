@@ -1,6 +1,10 @@
 # Disposable CShells binding host
 
-This branch source-links the Reference workstream's provisional policy. For a clean experiment checkout that does not yet include Reference PR #3, stage its exact file first in a disposable checkout:
+The current fixture consumes the private CShells adapter through a NuGet PackageReference. Use the [installed adapter instructions](../../adapters/CShells/README.md) to reproduce the current acceptance runs. This fixture owns the single preparer, recording features, simulated authority and unchanged transcript oracles.
+
+## Historical PR #7 source-linked experiment
+
+PR #7 source-links the Reference workstream's provisional policy. For a clean experiment checkout that does not yet include Reference PR #3, stage its exact file first in a disposable checkout:
 
 ```sh
 git fetch origin refs/pull/3/head

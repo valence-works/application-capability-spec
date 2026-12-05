@@ -1,3 +1,4 @@
+using ApplicationCapabilities.Adapters.CShells;
 using ApplicationCapabilities.Reference;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -7,6 +8,12 @@ using CShells.Features;
 using CShells.Lifecycle;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+
+if (args is ["--projection-checks"])
+{
+    ProjectionChecks.Run();
+    return;
+}
 
 if (args.Length is < 1 or > 2) throw new ArgumentException("Pass the shared fixture path and optional read-only control path.");
 var bytes = File.ReadAllBytes(args[0]);
@@ -172,23 +179,23 @@ public sealed class HostProbe(JsonElement fixture) : IShellSettingsPreparer
             "Expected dependency-enabled log in final feature set");
         Check.That(context.ShellId.Name == fixture.GetProperty("scope").GetString(), "Unexpected shell scope");
         PreparedSettings = context.ConfigurationData["Fixture:Settings"];
-        var patch = new Dictionary<string,string?>();
         var defaults = new[] { new Designation("staging-default", scope, type, provider, role, Default, "1") };
-        var connections = Connections.Values.ToArray();
-        bool refused = false;
-        foreach (var key in Slots)
+        var mappings = Slots.Select(key =>
         {
             var parts = key.Split('#', 2);
             var slot = new Slot(parts[0], parts[1], type, provider, role);
-            var result = BindingResolver.Resolve(scope, slot, Bindings.GetValueOrDefault(key), defaults, connections);
-            Decisions[key] = (result.ReferenceResolved ? result.ConnectionId : result.Status) + "/" + result.Source;
-            if (result.ReferenceResolved)
-                patch[NativeIds[key] + ":Handle"] = result.ConnectionId;
-            else
-                refused = true;
+            return new NamedReferenceMapping(slot, NativeIds[key], "Handle", Bindings.GetValueOrDefault(key));
+        }).ToArray();
+        var referenceNames = Connections.Keys.ToDictionary(id => id, id => id);
+        var projection = NamedReferenceProjection.Prepare(context, scope, mappings, defaults, Connections.Values.ToArray(), referenceNames);
+        foreach (var decision in projection.Decisions)
+        {
+            var result = decision.Binding;
+            Decisions[decision.Slot.Consumer + "#" + decision.Slot.Id] =
+                (result.ReferenceResolved ? result.ConnectionId : result.Status) + "/" + result.Source;
         }
-        if (refused) throw new Refused();
-        return Task.FromResult(new ShellSettingsPreparationResult(patch));
+        if (projection.Patch is null) throw new Refused();
+        return Task.FromResult(projection.Patch);
     }
 }
 
