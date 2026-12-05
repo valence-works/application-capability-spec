@@ -4,6 +4,7 @@
   "title": "Route an approval with a published decision table",
   "publisherSourceCommit": "5f45a3b687874c9137742f8633c30649106824a8",
   "packageSource": "https://f.feedz.io/elsa-workflows/elsa-4/nuget/index.json",
+  "selectionScope": "Additional packages and requested features relative to the qualified stock profile. Packboat owns the complete recipe and reviewed lock.",
   "directPackages": [
     {
       "packageId": "Elsa.Decisions.Workflows.Actor",
