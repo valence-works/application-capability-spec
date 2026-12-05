@@ -1,6 +1,6 @@
 # Who owns the primitive below an application capability?
 
-**Proposed for discussion.** Use a portable **contribution** as the smallest selectable declaration. An application capability selects one or more contributions. The same contribution can serve several capabilities. The standard should own the meaning of identity, selection, required contribution edges, declared settings and typed slots. A host should own how to activate the selected behavior.
+**Dependency direction confirmed on 5 December 2026.** Start with a separate CShells adapter. Consider native adoption after the multi-host review in the [preview SDK plan](preview-sdk.md). Use a portable **contribution** as the smallest selectable declaration. An application capability selects one or more contributions. The same contribution can serve several capabilities. The standard should own the meaning of identity, selection, required contribution edges, declared settings and typed slots. A host should own how to activate the selected behavior.
 
 | Option | Where it helps | Cost exposed by a real consumer |
 | --- | --- | --- |

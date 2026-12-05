@@ -10,6 +10,7 @@
 | 004 · Split immutable build intent from deployment review | Environments, authorization and reference revisions can change independently of an image. Reuse each product’s resource graph and target approval mechanisms. Keep the reference planner pure. |
 | 005 · Use native projection as an adapter seam | Elsa 4 owns persistence enrollment, co-location constraints and runtime/tooling agreement. CShells offers one host-owned post-expansion preparer; its scalar patch null removes a key, and it excludes root configuration fallback. Native paths and patch semantics belong in adapter tests. Elsa 3 needs its own feasibility evidence. |
 | 006 · Keep screens and conformance fixtures in the same review loop | A user must be able to trace an implicit feature, reset an exception and understand different build and deployment outcomes. If the screen invents provenance or readiness, revise the contract or the screen and add a counterexample. |
+| 007 · Standards first, optional CShells adapter first | The owner confirmed the dependency direction on 5 December 2026. Native CShells adoption requires multi-host evidence and a separate review. [Preview SDK packaging plan and release gates](preview-sdk.md) |
 
 See the [platform boundary and migration options](platform-boundary.md) for the proposed runtime dependency direction and roadmap implications.
 
