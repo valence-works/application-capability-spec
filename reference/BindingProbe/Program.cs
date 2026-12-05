@@ -2,6 +2,11 @@ using System.Text.Json;
 using ApplicationCapabilities.Reference;
 
 // This is an incubation probe, not a public serialization contract.
+if (args is ["--inspect-package"])
+{
+    InspectPackage.Run();
+    return;
+}
 if (args.Length is 1 or 2)
 {
     SharedReplay.Run(args[0], args.Length == 2 ? args[1] : null);
