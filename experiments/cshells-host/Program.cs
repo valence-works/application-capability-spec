@@ -21,7 +21,8 @@ var digest = Convert.ToHexStringLower(SHA256.HashData(bytes));
 Check.That(digest == "eda35c14ef795177367e721f32985f7a53f33ac8a603cda0290dd2fc13ffb136", "Unexpected fixture bytes");
 using var document = JsonDocument.Parse(bytes);
 var fixture = document.RootElement;
-using var overlay = args.Length == 2 ? JsonDocument.Parse(File.ReadAllBytes(args[1])) : null;
+var omitImplicit = args is [_, "--omit-implicit"];
+using var overlay = args.Length == 2 && !omitImplicit ? JsonDocument.Parse(File.ReadAllBytes(args[1])) : null;
 if (overlay != null)
     Check.That(overlay.RootElement.GetProperty("baseFixtureSha256").GetString() == digest, "Control targets different fixture");
 var probe = new HostProbe(fixture);
@@ -37,6 +38,31 @@ services.AddCShells(builder => builder.WithAssemblyContaining<RecordingDesign>()
         .WithConfiguration("RecordingDesign:Batch", fixture.GetProperty("settings").GetProperty("batch").GetInt32())));
 await using var root = services.BuildServiceProvider();
 var registry = root.GetRequiredService<IShellRegistry>();
+if (omitImplicit)
+{
+    var original = await registry.ActivateAsync("staging");
+    var originalBindings = new Dictionary<string, string>(probe.Bindings);
+    probe.StartAttempt();
+    probe.OmitLogMapping = true;
+    var reload = await registry.ReloadAsync("staging");
+    const string affected = "example.diagnostics/log#store";
+    Check.That(reload.Error is MissingEnrollment error && error.MissingSlots.SequenceEqual([affected]),
+        "Host did not identify the omitted implicit participant");
+    Check.That(probe.Implicit.SequenceEqual(["RecordingLog"]) && probe.RawPatchSize == 2,
+        "Expected a successful raw projection for only the two supplied slots");
+    var active = registry.GetActive("staging")!;
+    Check.That(ReferenceEquals(original, active) && reload.NewShell is null && reload.Drain is null &&
+        probe.Events.SequenceEqual(["prepare"]), "Refused candidate affected the running shell");
+    Check.That(originalBindings.Count == probe.Bindings.Count &&
+        originalBindings.All(pair => probe.Bindings.GetValueOrDefault(pair.Key) == pair.Value),
+        "Incomplete enrollment changed authored assignments");
+    var activeLog = active.ServiceProvider.GetServices<Observed>().Single(x => x.Feature == "RecordingLog");
+    Check.That(activeLog.Handle == "telemetry", "Refusal changed the active log handle");
+    Console.WriteLine(JsonSerializer.Serialize(new { missingSlot = affected, nativeFeature = "RecordingLog",
+        implicitIds = probe.Implicit, rawPatchSize = probe.RawPatchSize, activeGeneration = active.Descriptor.Generation,
+        candidateEvents = probe.Events, activeLogHandle = activeLog.Handle }));
+    return;
+}
 IShell? first = null;
 string? historicalReview = null;
 foreach (var baselineStep in fixture.GetProperty("steps").EnumerateArray())
@@ -166,6 +192,8 @@ public sealed class HostProbe(JsonElement fixture) : IShellSettingsPreparer
     public string[] Enabled { get; private set; } = [];
     public string[] Implicit { get; private set; } = [];
     public string? PreparedSettings { get; private set; }
+    public bool OmitLogMapping { get; set; }
+    public int? RawPatchSize { get; private set; }
     public void StartAttempt() { Events.Clear(); Decisions.Clear(); }
     public Task<ShellSettingsPreparationResult> PrepareAsync(ShellSettingsPreparationContext context, CancellationToken cancellationToken = default)
     {
@@ -180,7 +208,7 @@ public sealed class HostProbe(JsonElement fixture) : IShellSettingsPreparer
         Check.That(context.ShellId.Name == fixture.GetProperty("scope").GetString(), "Unexpected shell scope");
         PreparedSettings = context.ConfigurationData["Fixture:Settings"];
         var defaults = new[] { new Designation("staging-default", scope, type, provider, role, Default, "1") };
-        var mappings = Slots.Select(key =>
+        var mappings = Slots.Where(key => !OmitLogMapping || NativeIds[key] != "RecordingLog").Select(key =>
         {
             var parts = key.Split('#', 2);
             var slot = new Slot(parts[0], parts[1], type, provider, role);
@@ -188,6 +216,12 @@ public sealed class HostProbe(JsonElement fixture) : IShellSettingsPreparer
         }).ToArray();
         var referenceNames = Connections.Keys.ToDictionary(id => id, id => id);
         var projection = NamedReferenceProjection.Prepare(context, scope, mappings, defaults, Connections.Values.ToArray(), referenceNames);
+        RawPatchSize = projection.Patch?.ConfigurationData.Count;
+        // This fixture's enrollment catalog is independent of the submitted mapping list.
+        var mapped = mappings.Select(m => (m.FeatureId, Key: m.Slot.Consumer + "#" + m.Slot.Id)).ToHashSet();
+        var missing = NativeIds.Where(pair => Enabled.Contains(pair.Value) && !mapped.Contains((pair.Value, pair.Key)))
+            .Select(pair => pair.Key).ToArray();
+        if (missing.Length > 0) throw new MissingEnrollment(missing);
         foreach (var decision in projection.Decisions)
         {
             var result = decision.Binding;
@@ -197,6 +231,11 @@ public sealed class HostProbe(JsonElement fixture) : IShellSettingsPreparer
         if (projection.Patch is null) throw new Refused();
         return Task.FromResult(projection.Patch);
     }
+}
+
+public sealed class MissingEnrollment(string[] missingSlots) : Exception
+{
+    public string[] MissingSlots { get; } = missingSlots;
 }
 
 public sealed class Refused : Exception

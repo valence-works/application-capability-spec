@@ -35,6 +35,16 @@ internal static class ProjectionChecks
         Refused(Project(Context(), mapping with { PropertyName = "Handle:Key" }), "unsupported-native-path");
         Refused(Project(Context(), mapping, second with { PropertyName = "Second", ExplicitConnectionId = "missing" }), "missing");
 
+        names["primary"] = "OtherStore";
+        var changed = Project(Context(), mapping);
+        Check.That(changed.Decisions.Single().Binding.ConnectionId == "primary" &&
+            changed.Patch?.ConfigurationData["NativeAudit:Handle"] == "OtherStore",
+            "A different caller-supplied name must be visible in the native patch");
+        existing["NativeAudit:Handle"] = "AuditStore";
+        Refused(Project(Context(), mapping), "conflicting-native-setting");
+        names["primary"] = "AuditStore";
+        Check.That(Project(Context(), mapping).Errors.Count == 0, "Matching native reference refused");
+
         existing["NativeAudit:Handle"] = null;
         Refused(Project(Context(), mapping), "conflicting-native-setting");
         existing.Remove("NativeAudit:Handle");

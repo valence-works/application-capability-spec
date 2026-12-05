@@ -56,3 +56,15 @@ The original fixture and JSONL receipt retain their exact bytes. The [overlay](r
 | Remove both explicit keys | primary/default · primary/default · primary/default | 3 | 3 / 3 |
 
 During refusal, both explicit keys survived. Telemetry stayed present, authorized, available and reference-available. The design slot still had an eligible default. Generation 1's registrations still held the original telemetry handles. With telemetry still read-only, the reset generation observed primary on all three features. The host's portable results agree with the [reference CLI receipt for both mappings](https://github.com/valence-works/application-capability-spec/blob/54fd177027b64c0c0586ae838d804e5663c6e4a4/reference/README.md#shared-callable-policy-and-role-control-6-2026-12-04). This demonstrates code reuse and host configuration behavior using supplied facts. It does not establish database-enforced permissions or external authorization.
+
+## Omitted dependency-enabled participant
+
+Architecture accepted the adapter at `738b041` for a bounded private trial. The fixture now has a negative control for the boundary between portable projection and host admission. Pack the core from reference PR #12 at `a49e0a28c09112b83b28ea35f6c91875e5afe970` and the adapter at the reviewed revision. Use those two archives for the installed-package restore. After building this host, run:
+
+```sh
+dotnet run --no-build --project experiments/cshells-host/Host.csproj -- conformance/revoked-explicit/revoked-binding.json --omit-implicit
+```
+
+The first activation enrolled all three slots. A reload kept RecordingTrace’s native dependency on RecordingLog and deliberately omitted only its submitted mapping. The installed adapter returned a two-entry patch for the mappings it received. The host compared the actual enabled feature set and its independent, fixture-owned table of participating feature/slot pairs with the submitted pairs. It found `example.diagnostics/log#store` missing, refused before any candidate construction or registration, and retained generation 1 and its telemetry handle. The two existing lifecycle transcripts still matched byte for byte. The separate `--projection-checks` control also proves that a caller can change the native reference name without changing a portable decision, and that an inconsistent scalar in composed shell configuration refuses projection.
+
+This comparison covers only the participating slots declared by the fixture. Product owners must obtain their own versioned enrollment inventory and authoritative reference-name map. Native features with no enrolled slots keep their native behavior. A host needs separate evidence for root fallback, target injection and the name the activated consumer actually observes.
