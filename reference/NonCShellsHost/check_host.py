@@ -95,9 +95,11 @@ for variant, steps in (
                 telemetry = next(c for c in receipt["connections"] if c["id"] == "telemetry")
                 assert telemetry["revision"] == "2"
                 if variant == "baseline":
-                    assert telemetry["state"] == "revoked"
+                    assert telemetry["state"] == "revoked" and not telemetry["referenceAvailable"]
+                    assert telemetry["authorized"]
                 else:
                     assert telemetry["state"] == "available" and telemetry["roles"] == ["ro"]
+                    assert telemetry["authorized"] and telemetry["referenceAvailable"]
             observations += 1
             print(f"PASS {variant}/{action} generation={receipt['active']['generation']} writes={receipt['writes']} decisions={list(expected.values())}")
 print(f"{observations} fresh host process observations; {slot_checks} slot checks; immutable artifact {artifact}")
