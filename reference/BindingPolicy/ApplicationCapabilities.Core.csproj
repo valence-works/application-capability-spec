@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>true</IsPackable>
+    <PackageId>ApplicationCapabilities.Core</PackageId>
+    <Version>0.1.0-preview.1</Version>
+    <Description>Private incubation candidate for Application Capability Specification pure binding resolution. Experimental API; not a stable contract.</Description>
+    <Authors>Application Capability Specification incubation</Authors>
+    <AssemblyName>ApplicationCapabilities.Core</AssemblyName>
+  </PropertyGroup>
+</Project>
