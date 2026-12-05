@@ -1,9 +1,10 @@
+using System.Diagnostics;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
 using ApplicationCapabilities.Reference;
 
-// A disposable, file-backed host. Its public entry point is one candidate operation per process.
+// A disposable SQLite-backed host. Its public entry point is one candidate operation per process.
 // It shares only the installed portable policy, not CShells composition or its adapter.
 if (args.Length is not (3 or 4))
     throw new ArgumentException("Usage: NonCShellsHost fixture.json state-directory review|revoke|restrict-role|reset [overlay.json]");
@@ -39,7 +40,7 @@ var scope = Text(fixture, "scope");
 var requirement = fixture.GetProperty("requirement");
 var type = Text(requirement, "type");
 var role = Text(requirement, "role");
-const string provider = "local-file";
+const string provider = "Sqlite";
 var slotKeys = Strings(fixture, "slots");
 var nativeIds = new Dictionary<string, string>(StringComparer.Ordinal)
 {
@@ -130,8 +131,7 @@ if (accepted)
     active = new ActiveSnapshot((active?.Generation ?? 0) + 1, handles);
     foreach (var (nativeId, handle) in active.Handles)
     {
-        var eventLine = JsonSerializer.Serialize(new { nativeId, handle, generation = active.Generation, artifactDigest }, json);
-        File.AppendAllText(Path.Combine(root, handle + ".jsonl"), eventLine + "\n");
+        WriteEvent(Path.Combine(root, handle + ".sqlite"), nativeId, handle, active.Generation, artifactDigest);
         writes++;
     }
 }
@@ -148,6 +148,31 @@ if (action == "review" && accepted)
     File.WriteAllText(historyPath, receipt);
 Console.WriteLine(receipt);
 return accepted ? 0 : 2;
+
+static void WriteEvent(string path, string nativeId, string handle, int generation, string artifactDigest)
+{
+    // The actual native store is SQLite, through its installed command-line entry point.
+    // Only fixed native IDs, known handles, a numeric generation and a hex digest enter this fixture.
+    string Sql(string value) => "'" + value.Replace("'", "''") + "'";
+    var start = new ProcessStartInfo("sqlite3")
+    {
+        RedirectStandardInput = true,
+        RedirectStandardError = true,
+        RedirectStandardOutput = true,
+        UseShellExecute = false
+    };
+    start.ArgumentList.Add("-batch");
+    start.ArgumentList.Add("-bail");
+    start.ArgumentList.Add(path);
+    using var process = Process.Start(start) ?? throw new InvalidOperationException("SQLite CLI did not start");
+    process.StandardInput.WriteLine("CREATE TABLE IF NOT EXISTS events(native_id TEXT NOT NULL, handle TEXT NOT NULL, generation INTEGER NOT NULL, artifact_digest TEXT NOT NULL);");
+    process.StandardInput.WriteLine($"INSERT INTO events VALUES ({Sql(nativeId)}, {Sql(handle)}, {generation}, {Sql(artifactDigest)});");
+    process.StandardInput.Close();
+    var error = process.StandardError.ReadToEnd();
+    process.WaitForExit();
+    if (process.ExitCode != 0)
+        throw new InvalidOperationException($"SQLite fixture write failed: {error}");
+}
 
 internal sealed record ActiveSnapshot(int Generation, Dictionary<string, string> Handles);
 internal sealed record HostState(string ArtifactDigest, string FixtureDigest, string? OverlayDigest,
