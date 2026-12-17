@@ -2,6 +2,8 @@
 
 **Incubation draft · private review · December 2026**
 
+Try [Keelchart, the headless ACS planner](conformance/core-scheduling/README.md). Its private Core + Scheduling pilot compares two plans with existing manual Rivetline builds. The pilot leaves the draft specification and release process unchanged.
+
 A package author can describe a task such as “persist workflow history”. An application developer selects it and can see the exact features it enables. An operator binds the resulting consumers to an approved connection in each environment. The developer can leave native settings untouched throughout.
 
 Start with the [worked PostgreSQL journey](spec/journey.md). It follows one artifact from selection to deployment review and shows what happens when a binding breaks. The [draft specification](spec/draft.md) defines the behavior a portable planner should reproduce. The [contribution ownership proposal](decisions/contribution-ownership.md) compares three ways to define the primitive below an application capability. [Design decisions](decisions/README.md) explain the boundaries and outstanding questions. [Contributing](CONTRIBUTING.md) assigns the review and experiment work.
