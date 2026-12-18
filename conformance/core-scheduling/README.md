@@ -63,4 +63,4 @@ python3 conformance/core-scheduling/verify.py \
   --recipes "$RECIPES" --receipts "$RECEIPTS" --archive "$ARCHIVE"
 ```
 
-This establishes equivalence of the planned build inputs for these pins. The stored image digests identify historical builds. A new locked replay and execution of recurring starts and authored Timers on the resulting image remain separate checks. This experiment makes no changes to Rivetline Studio or Elsa 4 GA gates.
+The offline comparison establishes equivalence of the planned build inputs for these pins. The stored image digests in the manual control identify historical builds. The [end-to-end proof](END-TO-END.md) records the fresh Keelchart builds, locked replays and workflow executions separately. This experiment makes no changes to Rivetline Studio or Elsa 4 GA gates.

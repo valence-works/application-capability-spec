@@ -18,7 +18,7 @@ def plan(name):
     return json.loads(subprocess.check_output(command))
 
 
-def server_files(target, shell, files):
+def server_content(target, shell):
     # This fixture-specific projection is deliberately outside Keelchart. Resolve all edits from
     # the proposed plan and stock bytes, without reading Timer files or its expected context hash.
     features = shell["CShells"]["Shells"]["default"]["Features"]
@@ -29,9 +29,6 @@ def server_files(target, shell, files):
             features[key] = {}
     for setting in target["settings"]:
         features[setting["feature"]][setting["name"]] = setting["value"]
-    files["shells.json"][1] = sha(encode(shell))
-    for asset in target["assets"]:
-        files[asset["destination"]] = [0o644, asset["sha256"]]
 
     packages = sorted(target["packages"], key=lambda p: p["id"].lower() + "/")
     lock = dict(schemaVersion="2.0", generatedAt=EPOCH, packages=[
@@ -39,8 +36,8 @@ def server_files(target, shell, files):
              hash="sha512:" + p["sha512"], timestamp=EPOCH) for p in packages])
     desired = dict(schemaVersion="1.0", generatedAtUtc=EPOCH, packages=[
         dict(id=p["id"], version=p["version"], sourceHint="profile-packages") for p in packages])
-    files["app/nuplane.lock.json"][1] = sha(encode(lock))
-    files["app/profile-desired.json"][1] = sha(encode(desired))
+    return {"shells.json": encode(shell), "app/nuplane.lock.json": encode(lock),
+            "app/profile-desired.json": encode(desired)}
 
 
 def compare(plan, control, variant):
@@ -60,7 +57,10 @@ def compare(plan, control, variant):
         files = copy.deepcopy(control["stockFiles"][name])
         check("sha256:" + target["baselineContextSha256"] == context_hash(files), f"{name} baseline changed")
         if name == "server":
-            server_files(target, copy.deepcopy(control["stockShell"]), files)
+            for path, data in server_content(target, copy.deepcopy(control["stockShell"])).items():
+                files[path][1] = sha(data)
+            for asset in target["assets"]:
+                files[asset["destination"]] = [0o644, asset["sha256"]]
         else:
             check(not target["settings"] and not target["assets"], "Unexpected Studio edits")
         check(context_hash(files) == ref["contextSha256"], f"{name} projected context mismatch")
@@ -68,10 +68,14 @@ def compare(plan, control, variant):
               f'{len(ref["closure"])} declared, context {ref["contextSha256"]}')
 
 
-def verify(recipes=None, receipts=None, archive=None):
+def read_control():
     raw = (HERE / "control.json").read_bytes()
     check(sha(raw) == "36470a7f9aab8a237c8730559fa710c0a7d5f3c8b66765b8ac4013afc530c6dd", "Control drift")
-    control = json.loads(raw)
+    return json.loads(raw)
+
+
+def verify(recipes=None, receipts=None, archive=None):
+    control = read_control()
     if recipes:
         for key, observed in capture(recipes, receipts, archive).items():
             check(encode(observed) == (HERE / (key + ".json")).read_bytes(), f"Reference drift in {key}")

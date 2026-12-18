@@ -43,6 +43,45 @@ class PlannerTests(unittest.TestCase):
     def test_equivalence(self):
         verify()
 
+    def test_recorded_arm64_runs_match_the_reviewed_plans(self):
+        # Offline consistency check only. Run runtime.py for live execution evidence.
+        folder = HERE / "results/arm64"
+        builds = json.loads((folder / "builds.json").read_bytes())
+        executions = set()
+        for variant, name in (("stock", "core"), ("scheduled", "scheduling")):
+            build = builds[variant]
+            self.assertEqual(build["plan"], "sha256:" + sha(encode(plan(name))))
+            for stage in ("fresh", "replay"):
+                record = json.loads((folder / f"{stage}-{variant}.json").read_bytes())
+                targets = build[stage]["targets"]
+                self.assertEqual(record["manifest"], targets["server"]["manifest"])
+                # OCI export timestamps can change the outer tar without changing the Studio image.
+                for field in ("manifest", "config", "base", "platform", "context", "inventory", "count"):
+                    self.assertEqual(targets["studio"][field], builds["stock"][stage]["targets"]["studio"][field])
+                for key, target in targets.items():
+                    expected = self.read("control")[variant]["targets"][key]
+                    self.assertEqual(target["inventory"], "sha256:" + expected["inventorySha256"])
+                    self.assertEqual(target["context"], expected["contextSha256"])
+                self.assertEqual(record["core"]["workflowStatus"], "Completed")
+                self.assertEqual(record["finalReadiness"]["status"], "ready")
+                if variant == "stock":
+                    self.assertEqual((record["timerDefinitions"], record["triggerCatalogStatus"]), (0, 404))
+                    self.assertEqual(record["afterReconcile"]["workflowStatus"], "Completed")
+                    continue
+                self.assertEqual(record["afterScheduling"]["workflowStatus"], "Completed")
+                self.assertEqual(record["delivery"]["executionId"], record["recurring"]["workflowExecutionId"])
+                self.assertEqual(record["authored"]["artifactId"], record["repeat"]["artifactId"])
+                for key in ("recurring", "fireNow", "authored", "repeat"):
+                    run = record[key]
+                    self.assertEqual(run["status"], "Completed")
+                    self.assertEqual(run["incidents"], [])
+                    self.assertEqual(run["runKind"], "TestRun" if key == "fireNow" else "PublishedRun")
+                    self.assertIn("write-line", run["committed"])
+                    if key != "recurring":
+                        self.assertIn("authored-timer", run["committed"])
+                    executions.add(run["workflowExecutionId"])
+        self.assertEqual(len(executions), 8)
+
     def test_repeated_and_reordered_selection(self):
         original = self.invoke()
         self.intent["capabilities"] *= 2
