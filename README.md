@@ -10,7 +10,7 @@ Start with the [worked PostgreSQL journey](spec/journey.md). It follows one arti
 
 The [platform boundary and dependency diagram](decisions/platform-boundary.md) trace an independently hosted application, its optional CShells feature and its Elsa workflow adapter.
 
-This repository defines a language-independent application contract. [Keelchart](https://github.com/valence-works/keelchart) implements an experimental subset of it and holds the runnable conformance tests. Package acquisition, host activation, secret delivery and presentation have their own owners. Consumers can adopt the contract independently. The [4 December checkpoint](reviews/2026-12-04-private-checkpoint.md) and [reader brief](reviews/2026-12-04-reader-brief.md) are historical records from before this repository was public. No independent consumer has reviewed the draft yet.
+This repository defines a language-independent application contract. [Keelchart](https://github.com/valence-works/keelchart) implements an experimental subset of it and holds the conformance tests for that implementation. The decision records link to earlier experiments. Package acquisition, host activation, secret delivery and presentation have their own owners. Consumers can adopt the contract independently. The [4 December checkpoint](reviews/2026-12-04-private-checkpoint.md) and [reader brief](reviews/2026-12-04-reader-brief.md) are historical records from before this repository was public. No independent consumer has reviewed the draft yet.
 
 ## License
 
