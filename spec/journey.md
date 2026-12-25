@@ -36,7 +36,7 @@ Screen reviewers should bring back the first place where an operator would have 
 
 ## Screen study feedback
 
-The interactive study presents reference, Packboat and Elsa Studio views over shared synthetic state. The designer exercised diagnostics exception and reset, candidate freeze, ambiguity and stale review. Use the [screen study](https://capability-composition-screen-study.sfmskywalker.chatgpt.site) to challenge the following cases before choosing wire fields.
+The interactive study presents reference, Packboat and Elsa Studio views over shared synthetic state. The designer exercised diagnostics exception and reset, candidate freeze, ambiguity and stale review. The screen study is not public. Use its findings to challenge the following cases before choosing wire fields.
 
 | Action | Exact observation to compare across views |
 | --- | --- |

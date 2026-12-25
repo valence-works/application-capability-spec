@@ -89,6 +89,6 @@ The specification workstream independently built the CLI at `54fd177` and the ho
 
 ### Incubation checkpoint
 
-The evidence supports a private review of binding precedence, role compatibility, explicit reset, the planner/host boundary and the distinction between candidate and active state. Broader contribution discovery, a versioned exchange format and end-to-end product adoption remain proposals. False and zero reached native registration. The host preserved extension data as an opaque value. Editor save/reopen, unknown defaults and explicit null have their own semantics and receive no runtime claim from this probe.
+The evidence supports review of binding precedence, role compatibility, explicit reset, the planner/host boundary and the distinction between candidate and active state. Broader contribution discovery, a versioned exchange format and end-to-end product adoption remain proposals. False and zero reached native registration. The host preserved extension data as an opaque value. Editor save/reopen, unknown defaults and explicit null have their own semantics and receive no runtime claim from this probe.
 
 Both internal agent readers recovered the draft correctly and distinguished the rejected candidate from the running generation. Both hesitated over the difference between dependency-enabled selection and an explicit storage assignment. The [dated checkpoint](../reviews/2026-12-04-private-checkpoint.md) records the proposed labels, evidence limits and decision to pause pending an independent consumer reading.

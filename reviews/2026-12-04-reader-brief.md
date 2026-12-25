@@ -1,5 +1,7 @@
 # Reader brief · 4 December 2026
 
+> Historical record from when this repository was private. The Library file it mentions is not public.
+
 **Internal Packboat and Elsa perspectives · private incubation review**
 
 You are reviewing the Harbor Orders staging application. Your task is to add diagnostics, explain the deployment review and recover the authored draft with the smallest deliberate edit. Use the private Library file named **diagnostics-recovery.html**, version 0. The facilitator can present it in the existing authorized session. Keep “Separate reviewer notes and expected saved edit” collapsed until your first answers are recorded.

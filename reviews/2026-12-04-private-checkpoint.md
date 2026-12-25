@@ -1,5 +1,7 @@
 # Private incubation checkpoint · 4 December 2026
 
+> Historical record from when this repository was private. The Library file it mentions is not public. The later work moved to [Keelchart](https://github.com/valence-works/keelchart).
+
 **Decision · retain the 4 December snapshot as the private incubation baseline.** Both internal agent readers completed the walkthrough. The shared hesitation calls for clearer screen copy. A genuine independent consumer reading is the next decision point. The wire format and product adoption remain provisional.
 
 ## Snapshot

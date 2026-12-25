@@ -1,6 +1,6 @@
 # Application Capability Specification
 
-**Working draft for review.** This document specifies observable behavior. Labels in examples illustrate semantics. Wire names, schema identifiers and distribution are open. Uppercase requirement words use [BCP 14](https://www.rfc-editor.org/info/bcp14/).
+**Working draft for review. Not ratified.** This document specifies observable behavior. Labels in examples illustrate semantics. Wire names, schema identifiers and distribution are open. Uppercase requirement words use [BCP 14](https://www.rfc-editor.org/info/bcp14/).
 
 ## Roles and identities
 
